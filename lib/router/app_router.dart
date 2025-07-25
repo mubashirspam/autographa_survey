@@ -6,11 +6,13 @@ import 'package:provider/provider.dart';
 import '../view/home_screen.dart';
 import '../view/login_screen.dart';
 import '../view/question_screens.dart';
+import '../view/tank_you_screen.dart';
 
 class ScreenPaths {
   static const String splash = '/';
   static const String login = '/login';
   static const String home = '/home';
+  static const String tankYou = '/tankYou';
 
   static String homeRouteByUserId(int userId) => '/home?userId=$userId';
 
@@ -76,6 +78,11 @@ final appRouter = GoRouter(
         }
         return QuestionScreen(responseId: surveyId);
       },
+    ),
+    GoRoute(
+      path: ScreenPaths.tankYou,
+      name: 'tankYou',
+      builder: (context, state) => const ThankYouScreen(),
     ),
   ],
   errorBuilder: (context, state) => const PageNotFound(),

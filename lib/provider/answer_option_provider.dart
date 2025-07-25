@@ -13,8 +13,10 @@ class AnswerOptionProvider extends ChangeNotifier {
   final _repository = AnswerOptionRepository();
 
   // API Response states
-  ApiResponse<List<AnswerOption>> _allOptionsResponse = ApiResponse.idle();
+  // ApiResponse<List<AnswerOption>> _allOptionsResponse = ApiResponse.idle();
   ApiResponse<List<AnswerOption>> _optionsByQuestionResponse =
+      ApiResponse.idle();
+  ApiResponse<List<AnswerOption>> _optionsBySurveyResponse =
       ApiResponse.idle();
 
   // Cache for currently selected question options
@@ -22,48 +24,50 @@ class AnswerOptionProvider extends ChangeNotifier {
   // ==================== GETTERS ====================
 
   // Response getters
-  ApiResponse<List<AnswerOption>> get allOptionsResponse => _allOptionsResponse;
+  // ApiResponse<List<AnswerOption>> get allOptionsResponse => _allOptionsResponse;
   ApiResponse<List<AnswerOption>> get optionsByQuestionResponse =>
       _optionsByQuestionResponse;
+  ApiResponse<List<AnswerOption>> get optionsBySurveyResponse =>
+      _optionsBySurveyResponse;
 
   // Data getters
-  List<AnswerOption> get allOptions => _allOptionsResponse.data ?? [];
+  // List<AnswerOption> get allOptions => _allOptionsResponse.data ?? [];
   List<AnswerOption> get currentQuestionOptions =>
       _optionsByQuestionResponse.data ?? [];
+  List<AnswerOption> get currentSurveyOptions =>
+      _optionsBySurveyResponse.data ?? [];
 
-  // Status getters
-  bool get isLoading =>
-      _allOptionsResponse.isLoading || _optionsByQuestionResponse.isLoading;
+
 
   // ==================== PUBLIC METHODS ====================
 
-  /// Fetch all answer options
-  Future<void> fetchAllAnswerOptions() async {
-    _allOptionsResponse = ApiResponse.loading();
-    notifyListeners();
+  // /// Fetch all answer options
+  // Future<void> fetchAllAnswerOptions() async {
+  //   _allOptionsResponse = ApiResponse.loading();
+  //   notifyListeners();
 
-    try {
-      // Listen to the stream of responses from the repository
-      _repository.getAllAnswerOptions().listen(
-        (response) {
-          _allOptionsResponse = response;
-          notifyListeners();
-        },
-        onError: (e) {
-          _allOptionsResponse =
-              ApiResponse.error('Failed to fetch answer options: $e');
-          notifyListeners();
-        },
-        onDone: () {
-          // Stream completed
-        },
-      );
-    } catch (e) {
-      _allOptionsResponse =
-          ApiResponse.error('Failed to fetch answer options: $e');
-      notifyListeners();
-    }
-  }
+  //   try {
+  //     // Listen to the stream of responses from the repository
+  //     _repository.getAllAnswerOptions().listen(
+  //       (response) {
+  //         _allOptionsResponse = response;
+  //         notifyListeners();
+  //       },
+  //       onError: (e) {
+  //         _allOptionsResponse =
+  //             ApiResponse.error('Failed to fetch answer options: $e');
+  //         notifyListeners();
+  //       },
+  //       onDone: () {
+  //         // Stream completed
+  //       },
+  //     );
+  //   } catch (e) {
+  //     _allOptionsResponse =
+  //         ApiResponse.error('Failed to fetch answer options: $e');
+  //     notifyListeners();
+  //   }
+  // }
 
   /// Fetch answer options for a specific question
   Future<void> fetchAnswerOptionsByQuestion(String questionId) async {
@@ -93,9 +97,37 @@ class AnswerOptionProvider extends ChangeNotifier {
     }
   }
 
+  /// Fetch answer options for a specific survey
+  Future<void> fetchAnswerOptionsBySurvey(String surveyId) async {
+    _optionsBySurveyResponse = ApiResponse.loading();
+    notifyListeners();
+
+    try {
+      // Listen to the stream of responses from the repository
+      _repository.getAnswerOptionsBySurvey(surveyId).listen(
+        (response) {
+          _optionsBySurveyResponse = response;
+          notifyListeners();
+        },
+        onError: (e) {
+          _optionsBySurveyResponse = ApiResponse.error(
+              'Failed to fetch answer options for survey: $e');
+          notifyListeners();
+        },
+        onDone: () {
+          // Stream completed
+        },
+      );
+    } catch (e) {
+      _optionsBySurveyResponse =
+          ApiResponse.error('Failed to fetch answer options for survey: $e');
+      notifyListeners();
+    }
+  }
+
   /// Get options for a specific question
   List<AnswerOption> getOptionsForQuestion(int questionId) {
-    return allOptions
+    return currentSurveyOptions
         .where((option) => option.question?.id == questionId)
         .toList();
   }
@@ -103,7 +135,7 @@ class AnswerOptionProvider extends ChangeNotifier {
   /// Find an option by ID
   AnswerOption? findOptionById(int optionId) {
     try {
-      return allOptions.firstWhere((option) => option.id == optionId);
+      return currentSurveyOptions.firstWhere((option) => option.id == optionId);
     } catch (e) {
       return null;
     }
@@ -117,8 +149,8 @@ class AnswerOptionProvider extends ChangeNotifier {
 
   /// Reset the provider state
   void reset() {
-    _allOptionsResponse = ApiResponse.idle();
     _optionsByQuestionResponse = ApiResponse.idle();
+    _optionsBySurveyResponse = ApiResponse.idle();
 
     notifyListeners();
   }

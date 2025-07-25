@@ -173,7 +173,7 @@ class SurveyAnswerRepository {
   Future<ApiResponse<ResponseAnswer>> updateSurveyAnswers(
       ResponseAnswer data, int id,
       {BuildContext? context}) async {
-    log('Update Data: $id :${data.toJson()}');
+   
     final updatedData = data.copyWith(id: id);
 
     await SurveyAnswerLocalStorage.addAnswer(updatedData);
@@ -201,5 +201,83 @@ class SurveyAnswerRepository {
       return ApiResponse.success(updatedData,
           message: 'Updated locally, will sync when online');
     }
+  }
+  
+  /// Save an answer locally without making a network request
+  Future<void> saveAnswerLocally(ResponseAnswer answer) async {
+    if (answer.id != null) {
+      await SurveyAnswerLocalStorage.addAnswer(answer);
+    } else {
+      // For new answers, just store them locally
+      await SurveyAnswerLocalStorage.addAnswer(answer);
+    }
+  }
+  
+  /// Sync a batch of answers in one operation
+  Future<bool> syncAnswersBatch(List<ResponseAnswer> answers, {BuildContext? context}) async {
+    final isConnected = _isConnected(context);
+    if (!isConnected) {
+      // If offline, add all to pending answers and return success
+      for (final answer in answers) {
+        await SurveyAnswerLocalStorage.addPendingAnswer(answer);
+      }
+      return true;
+    }
+    
+    // Process new answers and updates separately
+    final newAnswers = answers.where((a) => a.id == null).toList();
+    final updatedAnswers = answers.where((a) => a.id != null).toList();
+    
+    bool success = true;
+    
+    // Batch process new answers if there are any
+    if (newAnswers.isNotEmpty) {
+      try {
+        // For now, we'll still process them individually but optimize the code path
+        for (final answer in newAnswers) {
+          final response = await ApiHelper.post(epAnswers, answer.toJson());
+          if (response.isSuccess && response.data != null) {
+            final syncedAnswer = ResponseAnswer.fromJson(response.data);
+            await SurveyAnswerLocalStorage.addAnswer(syncedAnswer);
+          } else {
+            await SurveyAnswerLocalStorage.addPendingAnswer(answer);
+            success = false;
+          }
+        }
+      } catch (e) {
+        log('Error syncing new answers batch: $e');
+        // Add all to pending if there was an exception
+        for (final answer in newAnswers) {
+          await SurveyAnswerLocalStorage.addPendingAnswer(answer);
+        }
+        success = false;
+      }
+    }
+    
+    // Batch process updated answers if there are any
+    if (updatedAnswers.isNotEmpty) {
+      try {
+        // For now, we'll still process them individually but optimize the code path
+        for (final answer in updatedAnswers) {
+          final response = await ApiHelper.put(epAnswers, answer.toJson());
+          if (response.isSuccess && response.data != null) {
+            final syncedAnswer = ResponseAnswer.fromJson(response.data);
+            await SurveyAnswerLocalStorage.addAnswer(syncedAnswer);
+          } else {
+            await SurveyAnswerLocalStorage.addPendingAnswer(answer);
+            success = false;
+          }
+        }
+      } catch (e) {
+        log('Error syncing updated answers batch: $e');
+        // Add all to pending if there was an exception
+        for (final answer in updatedAnswers) {
+          await SurveyAnswerLocalStorage.addPendingAnswer(answer);
+        }
+        success = false;
+      }
+    }
+    
+    return success;
   }
 }

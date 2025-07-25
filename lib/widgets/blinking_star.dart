@@ -19,7 +19,8 @@ class BlinkingStar extends StatefulWidget {
   State<BlinkingStar> createState() => _BlinkingStarState();
 }
 
-class _BlinkingStarState extends State<BlinkingStar> with SingleTickerProviderStateMixin {
+class _BlinkingStarState extends State<BlinkingStar>
+    with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   late Animation<double> _animation;
 
@@ -30,7 +31,7 @@ class _BlinkingStarState extends State<BlinkingStar> with SingleTickerProviderSt
       vsync: this,
       duration: widget.duration,
     );
-    
+
     _animation = Tween<double>(
       begin: 0.0,
       end: 1.0,
@@ -38,7 +39,7 @@ class _BlinkingStarState extends State<BlinkingStar> with SingleTickerProviderSt
       parent: _controller,
       curve: Curves.easeInOut,
     ));
-    
+
     _controller.repeat(reverse: true);
   }
 
@@ -59,7 +60,7 @@ class _BlinkingStarState extends State<BlinkingStar> with SingleTickerProviderSt
           return CustomPaint(
             size: Size(widget.size, widget.size),
             painter: StarPainter(
-              color: widget.color.withOpacity(_animation.value),
+              color: widget.color.withValues(alpha: _animation.value),
             ),
           );
         },
@@ -84,24 +85,26 @@ class StarPainter extends CustomPainter {
     final double radius = size.width / 2;
 
     final Path path = Path();
-    
+
     // Draw a simple star
     for (int i = 0; i < 5; i++) {
       final double outerX = centerX + radius * cos(2 * pi * i / 5 - pi / 2);
       final double outerY = centerY + radius * sin(2 * pi * i / 5 - pi / 2);
-      
-      final double innerX = centerX + radius * 0.4 * cos(2 * pi * i / 5 + pi / 10 - pi / 2);
-      final double innerY = centerY + radius * 0.4 * sin(2 * pi * i / 5 + pi / 10 - pi / 2);
-      
+
+      final double innerX =
+          centerX + radius * 0.4 * cos(2 * pi * i / 5 + pi / 10 - pi / 2);
+      final double innerY =
+          centerY + radius * 0.4 * sin(2 * pi * i / 5 + pi / 10 - pi / 2);
+
       if (i == 0) {
         path.moveTo(outerX, outerY);
       } else {
         path.lineTo(outerX, outerY);
       }
-      
+
       path.lineTo(innerX, innerY);
     }
-    
+
     path.close();
     canvas.drawPath(path, paint);
   }

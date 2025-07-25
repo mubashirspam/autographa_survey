@@ -6,6 +6,8 @@ import '../model/model.dart';
 class AnswerOptionLocalStorage {
   static const String _allOptionsKey = 'all_answer_options';
   static const String _optionsByQuestionPrefix = 'answer_options_question_';
+  static const String _optionsBySurveyPrefix = 'answer_options_survey_';
+
   static const String _lastFetchTimeKey = 'last_options_fetch_time';
 
   /// Save all answer options to local storage
@@ -52,6 +54,37 @@ class AnswerOptionLocalStorage {
     } catch (e) {
       print('Error saving answer options by question: $e');
       return false;
+    }
+  }
+
+  /// Save answer options for a specific survey to local storage
+  static Future<bool> saveAnswerOptionsBySurvey(String surveyId, List<AnswerOption> options) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final jsonString = jsonEncode(options.map((option) => option.toJson()).toList());
+      
+      return await prefs.setString('$_optionsBySurveyPrefix$surveyId', jsonString);
+    } catch (e) {
+      print('Error saving answer options by survey: $e');
+      return false;
+    }
+  }
+
+  /// Get answer options for a specific survey from local storage
+  static Future<List<AnswerOption>?> getAnswerOptionsBySurvey(String surveyId) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final jsonString = prefs.getString('$_optionsBySurveyPrefix$surveyId');
+      
+      if (jsonString == null) {
+        return null;
+      }
+      
+      final List<dynamic> jsonList = jsonDecode(jsonString);
+      return jsonList.map((json) => AnswerOption.fromJson(json)).toList();
+    } catch (e) {
+      print('Error getting answer options by survey: $e');
+      return null;
     }
   }
 

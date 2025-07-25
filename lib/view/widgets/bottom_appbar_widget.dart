@@ -95,7 +95,7 @@ class SurveyButton extends StatelessWidget {
                               context.mounted) {
                             Navigator.of(context).pop(); // Close the dialog
                             context.go(ScreenPaths
-                                .home); // Navigate to home using go_router
+                                .tankYou); // Navigate to thank you screen
                           }
                         },
                         isDestructiveAction: true,

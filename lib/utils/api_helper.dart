@@ -129,13 +129,24 @@ class ApiHelper {
     log('GET ${baseUrl + url}', name: 'APIS');
     try {
       final response = await _dio.get(url);
-      // log('response: ${response}', name: 'SUCCESS');
-
-      return ApiResponse.success(response.data);
+      
+      // Log the raw response for debugging JSON parsing issues
+      if (EnvironmentConfig.enableLogging && response.data is String) {
+        log('Raw response from ${baseUrl + url}: ${response.data.length} characters', name: 'API_DEBUG');
+      }
+      
+      try {
+        // Explicitly handle JSON parsing errors
+        return ApiResponse.success(response.data);
+      } on FormatException catch (e) {
+        log('JSON parsing error from ${baseUrl + url}: $e', name: 'ERROR');
+        return ApiResponse.error('Invalid data format received from server: $e');
+      }
     } on DioException catch (e) {
       log('GET ${baseUrl + url} error: ${e}', name: 'ERROR');
       return ApiResponse.error(_handleDioError(e));
     } catch (e) {
+      log('Unexpected error from ${baseUrl + url}: $e', name: 'ERROR');
       return ApiResponse.error('An unexpected error occurred: $e');
     }
   }

@@ -24,6 +24,7 @@ const String epQuestionBySurvey = '/Question/Survey';
 // Answer Option endpoints
 
 const String epAnswerOptionByQuestion = '/AnswerOption/Question';
+const String epAnswerOptionBySurvey = '/AnswerOption/Survey';
 
 const String epAnswerOption = '/AnswerOption';
 

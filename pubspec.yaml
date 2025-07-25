@@ -25,6 +25,9 @@ dependencies:
   go_router: ^14.8.1
   flutter_native_splash: ^2.3.10
   flutter_secure_storage: ^9.2.4
+  lottie: ^2.7.0
+  confetti: ^0.7.0
+  intl: ^0.20.2
 
 dev_dependencies:
   flutter_test:

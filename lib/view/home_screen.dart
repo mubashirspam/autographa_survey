@@ -1,3 +1,5 @@
+// import 'dart:developer';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:flutter_svg/svg.dart';
@@ -59,53 +61,73 @@ class _HomeScreenState extends State<HomeScreen> {
             child: Consumer<HomeProvider>(
               builder: (context, provider, child) {
                 return RefreshIndicator(
-                  onRefresh: () async {
-                    provider.fetchAllSurveysByUserId();
-                  },
-                  child: provider.surveyList.isLoading
-                      ? const ShimmerLoading()
-                      : provider.surveyList.isError ||
-                              provider.surveyList.data?.isEmpty == true
-                          ? Center(
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Text(provider.surveyList.error ??
-                                      'Error fetching surveys'),
-                                  const SizedBox(height: 16),
-                                  ElevatedButton(
-                                    onPressed: () {
-                                      provider.fetchAllSurveysByUserId();
-                                    },
-                                    child: const Text('Retry'),
-                                  ),
-                                ],
-                              ),
-                            )
-                          : provider.surveyList.isSuccess &&
-                                  provider.surveyList.data!.isNotEmpty
-                              ? Center(
-                                  child: SizedBox(
-                                    width: constraints.maxWidth < 600
-                                        ? double.maxFinite
-                                        : 600,
-                                    child: ListView.builder(
-                                      padding: const EdgeInsets.all(10),
-                                      itemCount:
-                                          provider.surveyList.data!.length,
-                                      itemBuilder: (context, index) {
-                                        return ListItemCard(
+                    onRefresh: () async {
+                      provider.fetchAllSurveysByUserId();
+                    },
+                    child: provider.surveyList.isLoading
+                        ? const ShimmerLoading()
+                        : provider.surveyList.isError
+                            ? Center(
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Text(provider.surveyList.error ??
+                                        'Error fetching surveys'),
+                                    const SizedBox(height: 16),
+                                    ElevatedButton(
+                                      onPressed: () {
+                                        provider.fetchAllSurveysByUserId();
+                                      },
+                                      child: const Text('Retry'),
+                                    ),
+                                  ],
+                                ),
+                              )
+                            : provider.surveyList.isSuccess &&
+                                    provider.surveyList.data!.isNotEmpty
+                                ? Center(
+                                    child: SizedBox(
+                                      width: constraints.maxWidth < 600
+                                          ? double.maxFinite
+                                          : 600,
+                                      child: ListView.builder(
+                                        padding: const EdgeInsets.all(10),
+                                        itemCount:
+                                            provider.surveyList.data!.length,
+                                        itemBuilder: (context, index) {
+                                          return ListItemCard(
                                             isDesktop: false,
                                             index: index,
                                             surveyData: provider
                                                 .surveyList.data![index],
-                                            isSelected: false);
-                                      },
+                                          );
+                                        },
+                                      ),
                                     ),
-                                  ),
-                                )
-                              : const SizedBox(),
-                );
+                                  )
+                                : Center(
+                                    child: Column(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      children: [
+                                        Icon(
+                                          Icons.search_off,
+                                          size: 48,
+                                          color: Colors.grey,
+                                        ),
+                                        const SizedBox(height: 8),
+                                        Text(
+                                          'No surveys found',
+                                          style: TextStyle(
+                                            fontSize: 18,
+                                            fontWeight: FontWeight.bold,
+                                            color: Colors.black54,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 16),
+                                      ],
+                                    ),
+                                  ));
               },
             ),
           );
@@ -144,8 +166,10 @@ class _HomeScreenState extends State<HomeScreen> {
                 children: [
                   CircleAvatar(
                     radius: 32,
-                    backgroundColor:
-                        Theme.of(context).colorScheme.primary.withOpacity(0.2),
+                    backgroundColor: Theme.of(context)
+                        .colorScheme
+                        .primary
+                        .withValues(alpha: 0.2),
                     child: Text(
                       user?.name?.isNotEmpty == true
                           ? user!.name![0].toUpperCase()

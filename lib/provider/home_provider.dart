@@ -12,11 +12,10 @@ class HomeProvider extends ChangeNotifier {
   final _repository = SurveyRepository();
 
   ApiResponse<List<Response>> _allSurveysResponse = ApiResponse.idle();
+
   ApiResponse<Response> _singleSurveyResponse = ApiResponse.idle();
   ApiResponse<List<Response>> get surveyList => _allSurveysResponse;
 
-
-  
   // Response? _selectedResponse;
   // Response? get selectedResponse => _selectedResponse;
   ApiResponse<Response> get singleSurveyResponse => _singleSurveyResponse;
@@ -46,8 +45,20 @@ class HomeProvider extends ChangeNotifier {
       _repository.fetchSurveyResponses(userId.toString()).listen(
         (response) {
           log('Received survey response update');
-         
+          final data = response.data;
+          if (data != null) {
+            data.sort((a, b) {
+              final dateA = a.startDate;
+              final dateB = b.startDate;
+              if (dateA != null && dateB != null) {
+                return dateB.compareTo(dateA);
+              }
+              return 0;
+            });
+          }
+
           _allSurveysResponse = response;
+
           notifyListeners();
         },
         onError: (e) {

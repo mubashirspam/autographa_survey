@@ -14,7 +14,7 @@ class SurveyLocalStorage {
     try {
       final prefs = await SharedPreferences.getInstance();
       final jsonString = jsonEncode(data);
-      log('Saving survey list to local storage: $jsonString');
+    
 
       // Save the current timestamp along with the data
       await prefs.setString(

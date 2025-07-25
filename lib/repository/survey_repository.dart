@@ -18,9 +18,20 @@ class SurveyRepository {
     try {
       // First fetch from local storage
       final cachedData = await SurveyLocalStorage.getSurveyList(id);
-      final cachedResponses = cachedData
-          ?.map((json) => Response.fromJson(json as Map<String, dynamic>))
-          .toList();
+      List<Response>? cachedResponses;
+      
+      if (cachedData != null) {
+        try {
+          cachedResponses = cachedData
+              .where((json) => json != null && json is Map<String, dynamic>)
+              .map((json) => Response.fromJson(json as Map<String, dynamic>))
+              .toList();
+          log('Successfully parsed ${cachedResponses.length} cached responses');
+        } catch (e) {
+          log('Error parsing cached responses: $e');
+          cachedResponses = [];
+        }
+      }
 
       // Emit local data immediately if available
       if (cachedResponses != null && cachedResponses.isNotEmpty) {
@@ -40,30 +51,42 @@ class SurveyRepository {
 
           if (response.isSuccess && response.data != null) {
             // Filter out any null or invalid entries before creating Response objects
-            final validData = response.data!.where((json) => 
-                json != null && json is Map<String, dynamic>).toList();
+            final validData = response.data!
+                .where((json) => json != null && json is Map<String, dynamic>)
+                .toList();
             
             debugPrint('Processing ${validData.length} valid responses');
             
-            // Create Response objects from valid JSON data
-            final responses = validData
-                .map((json) => Response.fromJson(json as Map<String, dynamic>))
-                .toList();
+            // Create Response objects from valid JSON data with error handling
+            List<Response> responses = [];
+            for (var item in validData) {
+              try {
+                Map<String, dynamic> json = item as Map<String, dynamic>;
+                debugPrint('Processing response item: ${json.keys.join(', ')}');
+                
+                // Use the improved Response.fromJson that handles nested data
+                Response response = Response.fromJson(json);
+                debugPrint('Created response with ID: ${response.id}, batch: ${response.batch}');
+                responses.add(response);
+              } catch (e) {
+                debugPrint('Error creating Response object: $e');
+                // Continue with next item
+              }
+            }
             
             debugPrint('Created ${responses.length} Response objects');
             
             // Convert to JSON safely with null checks
-            final jsonList = responses
-                .map((r) {
-                  try {
-                    return r.toJson(); // Convert each response to JSON
-                  } catch (e) {
-                    debugPrint('Error converting response to JSON: $e');
-                    return null; // Return null for failed conversions
-                  }
-                })
-                .where((json) => json != null) // Filter out any null JSON objects
-                .toList();
+            final jsonList = [];
+            for (var response in responses) {
+              try {
+                final json = response.toJson();
+                jsonList.add(json);
+              } catch (e) {
+                debugPrint('Error converting response to JSON: $e');
+                // Skip this item
+              }
+            }
             
             debugPrint('Saving ${jsonList.length} responses to local storage');
             

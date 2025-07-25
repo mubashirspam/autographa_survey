@@ -83,7 +83,7 @@ class QuestionProvider extends ChangeNotifier {
     notifyListeners();
 
     // Fetch all answer options
-    await _answerOptionProvider.fetchAllAnswerOptions();
+    await _answerOptionProvider.fetchAnswerOptionsBySurvey(surveyId);
     log(" answer Option completed");
     // Fetch answers for this response
     await fetchAnswersByResponseId(responseId);
@@ -326,24 +326,27 @@ class QuestionProvider extends ChangeNotifier {
   /// Submit a new answer
   Future<ApiResponse<ResponseAnswer>> submitAnswer(
       ResponseAnswer answer) async {
-    // TODO: Implement submitAnswer
-
-    // if (_submitAnswerResponse.isLoading) {
-    //   log('Already submitting answer********');
-    //   return ApiResponse.loading();
-    // }
-
-    _submitAnswerResponse = ApiResponse.loading();
-    notifyListeners();
-
-    final result = await _surveyAnswerRepository.submitSurveyAnswers(answer);
+    // Save locally first
+    await _surveyAnswerRepository.saveAnswerLocally(answer);
+    
+    // Use batch processing with a single answer
+    bool success = await _surveyAnswerRepository.syncAnswersBatch([answer]);
+    
+    // Create appropriate response
+    final ApiResponse<ResponseAnswer> result;
+    if (success) {
+      result = ApiResponse.success(answer);
+    } else {
+      result = ApiResponse.error('Failed to submit answer');
+    }
+    
     _submitAnswerResponse = result;
-
+    
     // If successful, refresh the answers list
-    if (result.isSuccess && _currentResponseId != null) {
+    if (success && _currentResponseId != null) {
       await fetchAnswersByResponseId(_currentResponseId!);
     }
-
+    
     notifyListeners();
     return result;
   }
@@ -351,18 +354,30 @@ class QuestionProvider extends ChangeNotifier {
   /// Update an existing answer
   Future<ApiResponse<ResponseAnswer>> updateAnswer(
       ResponseAnswer answer, int id) async {
-    _updateAnswerResponse = ApiResponse.loading();
-    notifyListeners();
-
-    final result =
-        await _surveyAnswerRepository.updateSurveyAnswers(answer, id);
+    // Create a copy with the ID
+    final updatedAnswer = answer.copyWith(id: id);
+    
+    // Save locally first
+    await _surveyAnswerRepository.saveAnswerLocally(updatedAnswer);
+    
+    // Use batch processing with a single answer
+    bool success = await _surveyAnswerRepository.syncAnswersBatch([updatedAnswer]);
+    
+    // Create appropriate response
+    final ApiResponse<ResponseAnswer> result;
+    if (success) {
+      result = ApiResponse.success(updatedAnswer);
+    } else {
+      result = ApiResponse.error('Failed to update answer');
+    }
+    
     _updateAnswerResponse = result;
-
+    
     // If successful, refresh the answers list
-    if (result.isSuccess && _currentResponseId != null) {
+    if (success && _currentResponseId != null) {
       await fetchAnswersByResponseId(_currentResponseId!);
     }
-
+    
     notifyListeners();
     return result;
   }
@@ -370,24 +385,28 @@ class QuestionProvider extends ChangeNotifier {
   /// Submit multiple answers at once
   Future<bool> submitMultipleAnswers(List<ResponseAnswer> answersList,
       {BuildContext? context}) async {
-    for (final answer in answersList) {
-      log('Submitting answer:======== ${answer.response?.participant?.id}');
-    }
+    log('Submitting ${answersList.length} answers');
     if (answersList.isEmpty) return true;
-
-    bool hasError = false;
-
+    
+    _submitAnswerResponse = ApiResponse.loading();
+    notifyListeners();
+    
+    // Batch process answers instead of individual API calls
+    // First, save all answers locally
     for (final answer in answersList) {
-      final result = answer.id != null
-          ? await updateAnswer(answer, answer.id!)
-          : await submitAnswer(answer);
-
-      if (!result.isSuccess) {
-        hasError = true;
-      }
+      await _surveyAnswerRepository.saveAnswerLocally(answer);
     }
-
-    return !hasError;
+    
+    // If we're online, sync all answers in one batch
+    bool success = await _surveyAnswerRepository.syncAnswersBatch(answersList, context: context);
+    
+    // If successful and we have a current response ID, refresh the answers list
+    if (success && _currentResponseId != null) {
+      await fetchAnswersByResponseId(_currentResponseId!);
+    }
+    
+    notifyListeners();
+    return success;
   }
 
   /// Submit survey answers for a response
@@ -420,7 +439,6 @@ class QuestionProvider extends ChangeNotifier {
           answerText: answer.answer,
         );
       } else {
-        log('Skipping answer: ${answer.questionId}');
         // Skip answers that are not filled
         continue;
       }
@@ -428,12 +446,28 @@ class QuestionProvider extends ChangeNotifier {
       answersToSubmit.add(responseAnswer);
     }
 
-    log('Submitting ${answersToSubmit.length} answers');
+    if (answersToSubmit.isEmpty) {
+      // Create a dummy ResponseAnswer for empty submissions
+      final dummyAnswer = ResponseAnswer(
+        response: Response(id: responseId),
+        question: Question(id: 0),
+      );
+      _submitAnswerResponse = ApiResponse.success(dummyAnswer);
+      notifyListeners();
+      return;
+    }
 
-    // Submit all answers
-    final success = await submitMultipleAnswers(answersToSubmit);
+    log('Submitting ${answersToSubmit.length} answers in batch');
 
-    log('Submit result: $success');
+    // First save all answers locally
+    for (final answer in answersToSubmit) {
+      await _surveyAnswerRepository.saveAnswerLocally(answer);
+    }
+
+    // Then sync them all at once
+    final success = await _surveyAnswerRepository.syncAnswersBatch(answersToSubmit);
+
+    log('Batch submit result: $success');
 
     if (success) {
       // Create a dummy ResponseAnswer to satisfy the type requirement
@@ -442,10 +476,14 @@ class QuestionProvider extends ChangeNotifier {
         question: Question(id: 0),
       );
       _submitAnswerResponse = ApiResponse.success(dummyAnswer);
+      
+      // Refresh the answers list
+      if (_currentResponseId != null) {
+        await fetchAnswersByResponseId(_currentResponseId!);
+      }
     } else {
-      log('Failed to submit some answers');
-      _submitAnswerResponse =
-          ApiResponse.error('Failed to submit some answers');
+      log('Failed to submit some answers in batch');
+      _submitAnswerResponse = ApiResponse.error('Failed to submit some answers');
     }
 
     notifyListeners();

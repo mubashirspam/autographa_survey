@@ -1,9 +1,9 @@
+import 'dart:developer';
+
 import 'package:autographa_survey/model/model.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../provider/provider.dart';
-
-
 
 class QuestionWidget extends StatefulWidget {
   final double? width;
@@ -76,7 +76,6 @@ class _QuestionWidgetState extends State<QuestionWidget> {
             ),
             const SizedBox(height: 24),
             _buildQuestionContent(),
-           
           ],
         ),
       ),
@@ -146,7 +145,7 @@ class _QuestionWidgetState extends State<QuestionWidget> {
         widget.question.answerOptions?.length ?? 0,
         (index) {
           final option = widget.question.answerOptions?[index];
-          if (option == null) return const SizedBox.shrink();
+          if (option == null) return const Text('No options available');
 
           final isSelected = option.id?.toString() == selectedOptionId;
 
@@ -168,7 +167,7 @@ class _QuestionWidgetState extends State<QuestionWidget> {
               ),
               decoration: BoxDecoration(
                 color: isSelected
-                    ? Theme.of(context).primaryColor.withOpacity(0.1)
+                    ? Theme.of(context).primaryColor.withValues(alpha: 0.1)
                     : Colors.grey.shade100,
                 borderRadius: BorderRadius.circular(32),
                 border: Border.all(

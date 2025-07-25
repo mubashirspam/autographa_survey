@@ -66,7 +66,6 @@ class MyApp extends StatelessWidget {
           useMaterial3: true,
           brightness: Brightness.light,
           fontFamily: GoogleFonts.figtree().fontFamily,
-          
         ),
         // Using the router configuration
         routeInformationProvider: appRouter.routeInformationProvider,
