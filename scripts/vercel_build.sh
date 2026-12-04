@@ -47,7 +47,17 @@ while IFS= read -r line || [ -n "$line" ]; do
   printf '%s=%s\n' "$key" "$value" >> "$DEFINES_FILE"
 done < "$ENV_FILE"
 
-# 3. Build. Never use the local survey_kit override on the build server.
+# 3. Access to private GitHub dependencies (survey_kit).
+# Set GITHUB_TOKEN in Vercel: a fine-grained token with read-only
+# "Contents" access to Geneza-Tech/fluttert_package_autographa_survey_kit.
+if [ -n "${GITHUB_TOKEN:-}" ]; then
+  git config --global url."https://x-access-token:${GITHUB_TOKEN}@github.com/".insteadOf "https://github.com/"
+  echo "Using GITHUB_TOKEN for private GitHub dependencies"
+else
+  echo "GITHUB_TOKEN not set: private GitHub dependencies will fail to download"
+fi
+
+# 4. Build. Never use the local survey_kit override on the build server.
 rm -f pubspec_overrides.yaml
 flutter pub get
 flutter build web --release \
