@@ -11,16 +11,8 @@ void main() async {
   WidgetsBinding widgetsBinding = WidgetsFlutterBinding.ensureInitialized();
   FlutterNativeSplash.preserve(widgetsBinding: widgetsBinding);
 
-  final String envName = const String.fromEnvironment(
-    'ENVIRONMENT',
-    defaultValue: 'production',
-  );
-
-  final env = envName == 'production'
-      ? Environment.production
-      : Environment.development;
-
-  EnvironmentConfig.initialize(env: env);
+  // Set at build time from .env.staging / .env.production.
+  EnvironmentConfig.initialize();
   // apiCall();
   ApiHelper.initializeInterceptors();
   runApp(const MyApp());
@@ -37,7 +29,7 @@ class MyApp extends StatelessWidget {
       create: (_) => AuthProvider(),
       child: MaterialApp.router(
         title: 'Autographa Survey',
-        debugShowCheckedModeBanner: EnvironmentConfig.isDevelopment(),
+        debugShowCheckedModeBanner: EnvironmentConfig.isStaging(),
         theme: ThemeData(
           primaryColor: Color(0XffDEAAFF),
           canvasColor: Color(0XffF9FAFB),

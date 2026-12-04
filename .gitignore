@@ -43,3 +43,9 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Local-only package overrides (e.g. survey_kit from ../survey_kit)
+pubspec_overrides.yaml
+
+# Vercel
+.vercel

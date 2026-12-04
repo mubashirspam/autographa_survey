@@ -39,7 +39,7 @@ class LoginScreen extends StatelessWidget {
               children: [
                 StarBackground(screenSize: Size(width, height)),
                 // Environment indicator
-                if (EnvironmentConfig.isDevelopment())
+                if (EnvironmentConfig.isStaging())
                   Positioned(
                     top: 10,
                     right: 10,
@@ -51,7 +51,7 @@ class LoginScreen extends StatelessWidget {
                         borderRadius: BorderRadius.circular(4),
                       ),
                       child: const Text(
-                        'DEV MODE',
+                        'STAGING',
                         style: TextStyle(
                             color: Colors.white,
                             fontWeight: FontWeight.bold,

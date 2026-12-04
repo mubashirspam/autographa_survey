@@ -22,10 +22,12 @@ dependencies:
   flutter_native_splash: ^2.4.8
   flutter_secure_storage: ^11.2.0
 
-  # Standalone package: github.com/autographa/survey_kit
-  # Switch to a git dependency (url + ref: v0.1.0) once the repo is pushed.
+  # survey_kit is a separate repo. For local development, pubspec_overrides.yaml
+  # (git-ignored) points this at ../survey_kit instead.
   survey_kit:
-    path: ../survey_kit
+    git:
+      url: https://github.com/Geneza-Tech/fluttert_package_autographa_survey_kit.git
+      ref: v0.2.0
 
   material_ui: ^1.12.0
   package_info_plus: ^10.2.2

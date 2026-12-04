@@ -1,45 +1,52 @@
 import 'package:flutter/foundation.dart';
 
-enum Environment {
-  development,
-  production,
-}
+enum Environment { staging, production }
 
+/// Build-time configuration, passed in with `--dart-define-from-file`
+/// (`.env.staging` / `.env.production`) or `--dart-define`.
+///
+/// Keys:
+/// - `APP_ENV`         `staging` (default) or `production`
+/// - `SURVEY_API_URL`  survey backend, used by survey_kit
+/// - `AUTH_API_URL`    login / token refresh API
+/// - `ENABLE_LOGGING`  `true` to log every request and response
+///
+/// A key that is not given falls back to the value for `APP_ENV`, so a
+/// build without any defines is a staging build.
 class EnvironmentConfig {
-  static late Environment _environment;
-  static late String _baseUrl;
-  static late String _baseUrl2;
-  static late bool _enableLogging;
+  static const String _appEnv =
+      String.fromEnvironment('APP_ENV', defaultValue: 'staging');
+  static const String _surveyApiUrl = String.fromEnvironment('SURVEY_API_URL');
+  static const String _authApiUrl = String.fromEnvironment('AUTH_API_URL');
+  static const String _enableLogging = String.fromEnvironment('ENABLE_LOGGING');
 
-  // Getters
-  static Environment get environment => _environment;
-  static String get baseUrl => _baseUrl;
-  static String get baseUrl2 => _baseUrl2;
-  static bool get enableLogging => _enableLogging;
+  static Environment get environment =>
+      _appEnv == 'production' ? Environment.production : Environment.staging;
 
-  // Check current environment
-  static bool isDevelopment() => _environment == Environment.development;
-  static bool isProduction() => _environment == Environment.production;
+  static bool isStaging() => environment == Environment.staging;
+  static bool isProduction() => environment == Environment.production;
 
-  // Initialize environment configuration
-  static void initialize({Environment env = Environment.development}) {
-    _environment = env;
+  /// Survey backend (survey_kit).
+  static String get baseUrl => _surveyApiUrl.isNotEmpty
+      ? _surveyApiUrl
+      : isProduction()
+          ? 'https://backend.autographa.io/survey'
+          : 'https://backend.staging.autographa.io/survey';
 
-    switch (env) {
-      case Environment.development:
-        _baseUrl = 'https://backend.staging.autographa.io/survey';
-        _baseUrl2 = 'https://api.staging.autographa.io';
-        _enableLogging = true;
-        break;
-      case Environment.production:
-        _baseUrl = 'https://backend.autographa.io/survey';
-        _baseUrl2 = 'https://api.autographa.io';
-        _enableLogging = false;
-        break;
-    }
+  /// Auth API (login, token refresh).
+  static String get baseUrl2 => _authApiUrl.isNotEmpty
+      ? _authApiUrl
+      : isProduction()
+          ? 'https://api.autographa.io'
+          : 'https://api.staging.autographa.io';
 
-    debugPrint('Environment: ${env.toString().split('.').last}');
-    debugPrint('Base URL: $_baseUrl');
-    debugPrint('Base URL 2: $_baseUrl2');
+  static bool get enableLogging =>
+      _enableLogging.isNotEmpty ? _enableLogging == 'true' : isStaging();
+
+  /// Prints the configuration in debug builds.
+  static void initialize() {
+    debugPrint('Environment: ${environment.name}');
+    debugPrint('Survey API: $baseUrl');
+    debugPrint('Auth API: $baseUrl2');
   }
 }

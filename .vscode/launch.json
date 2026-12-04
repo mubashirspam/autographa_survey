@@ -1,0 +1,39 @@
+{
+  // F5 runs the first configuration (Staging) until you pick another one
+  // in the Run and Debug panel.
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Staging (debug)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "flutterMode": "debug",
+      "toolArgs": ["--dart-define-from-file=.env.staging"]
+    },
+    {
+      "name": "Production (debug)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "flutterMode": "debug",
+      "toolArgs": ["--dart-define-from-file=.env.production"]
+    },
+    {
+      "name": "Staging (release)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "flutterMode": "release",
+      "toolArgs": ["--dart-define-from-file=.env.staging"]
+    },
+    {
+      "name": "Production (release)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "flutterMode": "release",
+      "toolArgs": ["--dart-define-from-file=.env.production"]
+    }
+  ]
+}

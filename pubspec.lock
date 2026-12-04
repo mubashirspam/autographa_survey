@@ -669,10 +669,12 @@ packages:
   survey_kit:
     dependency: "direct main"
     description:
-      path: "../survey_kit"
-      relative: true
-    source: path
-    version: "0.1.0"
+      path: "."
+      ref: "v0.2.0"
+      resolved-ref: "21034e85708c9171fede515b9e24e86ea23e7dbf"
+      url: "https://github.com/Geneza-Tech/fluttert_package_autographa_survey_kit.git"
+    source: git
+    version: "0.2.0"
   term_glyph:
     dependency: transitive
     description:

@@ -1,0 +1,8 @@
+build/
+.dart_tool/
+pubspec_overrides.yaml
+android/
+ios/
+macos/
+linux/
+windows/
