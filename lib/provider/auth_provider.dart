@@ -1,9 +1,9 @@
 import 'dart:developer';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import '../model/model.dart';
-import '../repository/auth_repository.dart';
 import '../utils/api_response.dart';
+import '../repository/auth_repository.dart';
 import '../utils/token_manager.dart';
 
 class AuthProvider extends ChangeNotifier {
@@ -13,10 +13,12 @@ class AuthProvider extends ChangeNotifier {
   ApiResponse<LoginModel> _userResponse = ApiResponse.idle();
   bool _isAuthenticated = false;
 
+
   ApiResponse<LoginModel> get loginResponse => _loginResponse;
   ApiResponse<RefreshModel> get refreshResponse => _refreshResponse;
   ApiResponse<LoginModel> get userResponse => _userResponse;
   bool get isAuthenticated => _isAuthenticated;
+
 
   // Initialize auth state by checking if tokens exist
   Future<void> initAuthState() async {

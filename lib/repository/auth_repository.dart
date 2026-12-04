@@ -1,9 +1,8 @@
 import 'package:autographa_survey/utils/endpoints.dart';
 import 'package:flutter/foundation.dart';
-import '../config/environment_config.dart';
 import '../model/model.dart';
-import '../utils/api_helper.dart';
 import '../utils/api_response.dart';
+import '../utils/api_helper.dart';
 import '../utils/token_manager.dart';
 
 class AuthRepository {
@@ -14,8 +13,7 @@ class AuthRepository {
           {
             'email': email,
             'password': password,
-          },
-          useStaging: true);
+          });
 
       if (response.isSuccess && response.data != null) {
         final loginModel = LoginModel.fromJson(response.data!);
@@ -57,17 +55,13 @@ class AuthRepository {
 
   Future<ApiResponse<RefreshModel>> refresh(String refreshToken) async {
     try {
-      // Use staging API only in development environment
-      final useStaging = EnvironmentConfig.isDevelopment();
-      
-      debugPrint('Refreshing token using ${useStaging ? 'staging' : 'production'} API');
-      
+      debugPrint('Refreshing token');
+
       final response = await ApiHelper.post<Map<String, dynamic>>(
           apiRefresh,
           {
             'refreshToken': refreshToken,
-          },
-          useStaging: useStaging);
+          });
 
       if (response.isSuccess && response.data != null) {
         final refreshModel = RefreshModel.fromJson(response.data!);

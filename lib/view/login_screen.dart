@@ -1,9 +1,10 @@
 import 'package:autographa_survey/widgets/star_background.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:provider/provider.dart';
 import '../config/environment_config.dart';
 import '../provider/auth_provider.dart';
+import '../widgets/app_version_text.dart';
 import '../widgets/custom_button.dart';
 import '../widgets/custom_text_field.dart';
 
@@ -21,7 +22,18 @@ class LoginScreen extends StatelessWidget {
           final isMobile = width < 600;
 
           if (isMobile) {
-            return LoginWidget();
+            return const Column(
+              children: [
+                Expanded(child: LoginWidget()),
+                SafeArea(
+                  top: false,
+                  child: Padding(
+                    padding: EdgeInsets.only(bottom: 12),
+                    child: AppVersionText(),
+                  ),
+                ),
+              ],
+            );
           } else {
             return Stack(
               children: [
@@ -69,6 +81,12 @@ class LoginScreen extends StatelessWidget {
                     ),
                   ),
                 ),
+                const Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: 16,
+                  child: AppVersionText(color: Colors.white70),
+                ),
               ],
             );
           }
@@ -86,9 +104,11 @@ class LoginWidget extends StatefulWidget {
 
 class _LoginWidgetState extends State<LoginWidget> {
   final _formKey = GlobalKey<FormState>();
+  // final _usernameController =
+  //     TextEditingController(text: 'immanual_tewari@ccbtacademy.org');
+  // final _passwordController = TextEditingController(text: 'Immanual123');
   final _usernameController = TextEditingController();
   final _passwordController = TextEditingController();
-
   @override
   void dispose() {
     _usernameController.dispose();

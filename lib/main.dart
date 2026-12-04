@@ -1,19 +1,16 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
-import 'provider/provider.dart';
 import 'provider/auth_provider.dart';
 import 'router/app_router.dart';
 import 'utils/api_helper.dart';
 import 'config/environment_config.dart';
 
-void main() {
+void main() async {
   WidgetsBinding widgetsBinding = WidgetsFlutterBinding.ensureInitialized();
   FlutterNativeSplash.preserve(widgetsBinding: widgetsBinding);
 
-  // Initialize environment configuration
-  // Read from dart-define or default to development
   final String envName = const String.fromEnvironment(
     'ENVIRONMENT',
     defaultValue: 'production',
@@ -24,7 +21,7 @@ void main() {
       : Environment.development;
 
   EnvironmentConfig.initialize(env: env);
-
+  // apiCall();
   ApiHelper.initializeInterceptors();
   runApp(const MyApp());
   FlutterNativeSplash.remove();
@@ -35,27 +32,9 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MultiProvider(
-      providers: [
-        ChangeNotifierProvider(
-          create: (_) => ConnectivityProvider(),
-        ),
-        ChangeNotifierProvider(
-          create: (_) => HomeProvider(),
-        ),
-        ChangeNotifierProvider(
-          create: (_) => AnswerOptionProvider(),
-        ),
-        ChangeNotifierProvider(
-          create: (_) => QuestionProvider(),
-        ),
-        ChangeNotifierProvider(
-          create: (_) => AuthProvider(),
-        ),
-        // ChangeNotifierProvider(
-        //   create: (_) => SurveyAnswerProvider(),
-        // ),
-      ],
+    // Survey state is provided by survey_kit's routes, not here.
+    return ChangeNotifierProvider(
+      create: (_) => AuthProvider(),
       child: MaterialApp.router(
         title: 'Autographa Survey',
         debugShowCheckedModeBanner: EnvironmentConfig.isDevelopment(),

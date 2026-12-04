@@ -1,0 +1,35 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:package_info_plus/package_info_plus.dart';
+
+import '../config/environment_config.dart';
+
+/// "Version 1.0.0 (1)", read from pubspec.yaml at build time.
+/// Adds the environment name outside production.
+class AppVersionText extends StatelessWidget {
+  final Color? color;
+
+  const AppVersionText({super.key, this.color});
+
+  static final Future<PackageInfo> _info = PackageInfo.fromPlatform();
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<PackageInfo>(
+      future: _info,
+      builder: (context, snapshot) {
+        final info = snapshot.data;
+        if (info == null) return const SizedBox(height: 16);
+
+        final build = info.buildNumber.isEmpty ? '' : ' (${info.buildNumber})';
+        final env = EnvironmentConfig.isProduction()
+            ? ''
+            : ' · ${EnvironmentConfig.environment.name}';
+        return Text(
+          'Version ${info.version}$build$env',
+          textAlign: TextAlign.center,
+          style: TextStyle(fontSize: 12, color: color ?? Colors.grey),
+        );
+      },
+    );
+  }
+}

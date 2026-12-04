@@ -1,5 +1,5 @@
 import 'dart:math';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'blinking_star.dart';
 
 class StarBackground extends StatelessWidget {
@@ -7,10 +7,10 @@ class StarBackground extends StatelessWidget {
   final Size screenSize;
 
   const StarBackground({
-    Key? key,
+    super.key,
     this.starCount = 100,
     required this.screenSize,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {

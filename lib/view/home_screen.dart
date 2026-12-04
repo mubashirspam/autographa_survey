@@ -1,44 +1,29 @@
-// import 'dart:developer';
-
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:go_router/go_router.dart';
 
 import '../provider/auth_provider.dart';
-import '../provider/home_provider.dart';
-import '../provider/provider.dart';
-import 'widgets/list_item_card.dart';
-import 'widgets/shimmer_loading.dart';
 
+/// The app's frame around the survey list (from survey_kit): app bar with
+/// the profile menu and logout.
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key});
+  final Widget body;
+
+  const HomeScreen({super.key, required this.body});
+
   @override
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
 class _HomeScreenState extends State<HomeScreen> {
   @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final provider = context.read<HomeProvider>();
-      provider.fetchAllSurveysByUserId();
-    });
-  }
-
-  @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: Colors.white,
-        leading: Builder(
-          builder: (BuildContext context) {
-            return IconButton(
-              icon: SvgPicture.asset('assets/icons/menu.svg'),
-              onPressed: () {},
-            );
-          },
+        leading: IconButton(
+          icon: SvgPicture.asset('assets/icons/menu.svg'),
+          onPressed: () {},
         ),
         title: const Text(
           'Autographa Surveys',
@@ -49,101 +34,20 @@ class _HomeScreenState extends State<HomeScreen> {
             icon: const Icon(Icons.account_circle),
             tooltip: 'Profile',
             onPressed: () {
-              // popup profile menu
               _showProfileMenu(context);
             },
           )
         ],
       ),
-      body: LayoutBuilder(
-        builder: (context, constraints) {
-          return SafeArea(
-            child: Consumer<HomeProvider>(
-              builder: (context, provider, child) {
-                return RefreshIndicator(
-                    onRefresh: () async {
-                      provider.fetchAllSurveysByUserId();
-                    },
-                    child: provider.surveyList.isLoading
-                        ? const ShimmerLoading()
-                        : provider.surveyList.isError
-                            ? Center(
-                                child: Column(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    Text(provider.surveyList.error ??
-                                        'Error fetching surveys'),
-                                    const SizedBox(height: 16),
-                                    ElevatedButton(
-                                      onPressed: () {
-                                        provider.fetchAllSurveysByUserId();
-                                      },
-                                      child: const Text('Retry'),
-                                    ),
-                                  ],
-                                ),
-                              )
-                            : provider.surveyList.isSuccess &&
-                                    provider.surveyList.data!.isNotEmpty
-                                ? Center(
-                                    child: SizedBox(
-                                      width: constraints.maxWidth < 600
-                                          ? double.maxFinite
-                                          : 600,
-                                      child: ListView.builder(
-                                        padding: const EdgeInsets.all(10),
-                                        itemCount:
-                                            provider.surveyList.data!.length,
-                                        itemBuilder: (context, index) {
-                                          return ListItemCard(
-                                            isDesktop: false,
-                                            index: index,
-                                            surveyData: provider
-                                                .surveyList.data![index],
-                                          );
-                                        },
-                                      ),
-                                    ),
-                                  )
-                                : Center(
-                                    child: Column(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.center,
-                                      children: [
-                                        Icon(
-                                          Icons.search_off,
-                                          size: 48,
-                                          color: Colors.grey,
-                                        ),
-                                        const SizedBox(height: 8),
-                                        Text(
-                                          'No surveys found',
-                                          style: TextStyle(
-                                            fontSize: 18,
-                                            fontWeight: FontWeight.bold,
-                                            color: Colors.black54,
-                                          ),
-                                        ),
-                                        const SizedBox(height: 16),
-                                      ],
-                                    ),
-                                  ));
-              },
-            ),
-          );
-        },
-      ),
+      body: SafeArea(child: widget.body),
     );
   }
 
   void _showProfileMenu(BuildContext context) async {
-    // Get the auth provider
     final authProvider = Provider.of<AuthProvider>(context, listen: false);
 
-    // Fetch user data
     await authProvider.getUserData();
 
-    // Get user from provider
     final user = authProvider.userResponse.data;
 
     if (!mounted) return;
@@ -159,7 +63,6 @@ class _HomeScreenState extends State<HomeScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            // Profile header with avatar
             Padding(
               padding: const EdgeInsets.all(16.0),
               child: Row(
@@ -207,8 +110,6 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
             const Divider(),
-
-            // User information fields
             _buildProfileInfoTile(
               Icons.email,
               'Email',
@@ -219,14 +120,13 @@ class _HomeScreenState extends State<HomeScreen> {
               'Person ID',
               user?.personId?.toString() ?? 'Not available',
             ),
-
             const Divider(),
             ListTile(
               leading: const Icon(Icons.edit),
               title: const Text('Edit Profile'),
               onTap: () {
                 Navigator.pop(context);
-                // Navigate to edit profile screen
+
                 ScaffoldMessenger.of(context).showSnackBar(
                   const SnackBar(content: Text('Edit profile coming soon')),
                 );
@@ -250,15 +150,12 @@ class _HomeScreenState extends State<HomeScreen> {
                 style: TextStyle(color: Colors.red),
               ),
               onTap: () async {
-                Navigator.pop(context); // Close bottom sheet
+                Navigator.pop(context);
 
-                // Logout user
                 await authProvider.logout();
 
-                // Show logout toast notification
                 authProvider.showLogoutToast(context);
 
-                // Navigate to login screen using GoRouter
                 if (context.mounted) {
                   context.go('/login');
                 }

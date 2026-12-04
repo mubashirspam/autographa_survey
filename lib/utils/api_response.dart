@@ -12,17 +12,17 @@ class ApiResponse<T> {
   });
 
   factory ApiResponse.loading() => ApiResponse._(state: LoadingState.loading);
-  
+
   factory ApiResponse.success(T data, {String? message}) => ApiResponse._(
-    data: data,
-    error: message, // Using error field to store success messages as well
-    state: LoadingState.success,
-  );
-  
+        data: data,
+        error: message, // Using error field to store success messages as well
+        state: LoadingState.success,
+      );
+
   factory ApiResponse.error(String error) => ApiResponse._(
-    error: error,
-    state: LoadingState.error,
-  );
+        error: error,
+        state: LoadingState.error,
+      );
 
   factory ApiResponse.idle() => ApiResponse._(state: LoadingState.idle);
 

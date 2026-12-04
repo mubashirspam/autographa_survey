@@ -1,5 +1,5 @@
 import 'dart:math';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class BlinkingStar extends StatefulWidget {
   final double size;
@@ -8,12 +8,12 @@ class BlinkingStar extends StatefulWidget {
   final Offset position;
 
   const BlinkingStar({
-    Key? key,
+    super.key,
     this.size = 4.0,
     this.color = Colors.white,
     this.duration = const Duration(seconds: 2),
     required this.position,
-  }) : super(key: key);
+  });
 
   @override
   State<BlinkingStar> createState() => _BlinkingStarState();

@@ -6,20 +6,11 @@ import '../config/environment_config.dart';
 import 'api_response.dart';
 import 'token_manager.dart';
 
+/// HTTP client for the auth API (login, token refresh).
+/// Survey calls go through survey_kit's SurveyApiClient.
 class ApiHelper {
   static final Dio _dio = Dio(BaseOptions(
-    baseUrl: EnvironmentConfig.baseUrl,
-    connectTimeout: const Duration(seconds: 30),
-    receiveTimeout: const Duration(seconds: 30),
-    headers: {
-      'Content-Type': 'application/json',
-      'Accept': 'application/json',
-    },
-  ));
-
-  static final Dio _dio2 = Dio(BaseOptions(
-    // baseUrl: 'https://api.staging.autographa.io', 
-    baseUrl: EnvironmentConfig.baseUrl2,
+    baseUrl: EnvironmentConfig.baseUrl2, // auth API
     connectTimeout: const Duration(seconds: 30),
     receiveTimeout: const Duration(seconds: 30),
     headers: {
@@ -29,7 +20,6 @@ class ApiHelper {
   ));
 
   static String get baseUrl => _dio.options.baseUrl;
-  static String get baseUrl2 => _dio2.options.baseUrl;
 
   static void initializeInterceptors() {
     // Add logging interceptor in development mode
@@ -38,13 +28,9 @@ class ApiHelper {
         requestBody: true,
         responseBody: true,
       ));
-      _dio2.interceptors.add(LogInterceptor(
-        requestBody: true,
-        responseBody: true,
-      ));
     }
 
-    _dio2.interceptors.add(
+    _dio.interceptors.add(
       InterceptorsWrapper(
         onRequest: (options, handler) async {
           // Add access token to request if available
@@ -83,7 +69,7 @@ class ApiHelper {
       if (refreshToken == null) return false;
 
       final url = apiRefresh.startsWith('/') ? apiRefresh : '/$apiRefresh';
-      final response = await _dio2.post(
+      final response = await _dio.post(
         url,
         data: {'refreshToken': refreshToken},
         options: Options(
@@ -116,7 +102,7 @@ class ApiHelper {
     );
     options.headers!['Authorization'] = 'Bearer $accessToken';
 
-    return _dio2.request(
+    return _dio.request(
       requestOptions.path,
       data: requestOptions.data,
       queryParameters: requestOptions.queryParameters,
@@ -124,67 +110,11 @@ class ApiHelper {
     );
   }
 
-  static Future<ApiResponse<T>> get<T>(String endpoint) async {
+  static Future<ApiResponse<T>> post<T>(String endpoint, dynamic data) async {
     final url = endpoint.startsWith('/') ? endpoint : '/$endpoint';
-    log('GET ${baseUrl + url}', name: 'APIS');
+    log('POST ${baseUrl + url}', name: 'API');
     try {
-      final response = await _dio.get(url);
-      
-      // Log the raw response for debugging JSON parsing issues
-      if (EnvironmentConfig.enableLogging && response.data is String) {
-        log('Raw response from ${baseUrl + url}: ${response.data.length} characters', name: 'API_DEBUG');
-      }
-      
-      try {
-        // Explicitly handle JSON parsing errors
-        return ApiResponse.success(response.data);
-      } on FormatException catch (e) {
-        log('JSON parsing error from ${baseUrl + url}: $e', name: 'ERROR');
-        return ApiResponse.error('Invalid data format received from server: $e');
-      }
-    } on DioException catch (e) {
-      log('GET ${baseUrl + url} error: ${e}', name: 'ERROR');
-      return ApiResponse.error(_handleDioError(e));
-    } catch (e) {
-      log('Unexpected error from ${baseUrl + url}: $e', name: 'ERROR');
-      return ApiResponse.error('An unexpected error occurred: $e');
-    }
-  }
-
-  static Future<ApiResponse<T>> post<T>(String endpoint, dynamic data,
-      {bool useStaging = false}) async {
-    final url = endpoint.startsWith('/') ? endpoint : '/$endpoint';
-    log('POST ${useStaging ? baseUrl2 + url : baseUrl + url}', name: 'API');
-    try {
-      final response = await (useStaging ? _dio2 : _dio).post(url, data: data);
-
-      return ApiResponse.success(response.data);
-    } on DioException catch (e) {
-      return ApiResponse.error(_handleDioError(e));
-    } catch (e) {
-      return ApiResponse.error('An unexpected error occurred: $e');
-    }
-  }
-
-  static Future<ApiResponse<T>> put<T>(String endpoint, dynamic data) async {
-    final url = endpoint.startsWith('/') ? endpoint : '/$endpoint';
-    log('PUT ${baseUrl + url}', name: 'API');
-    try {
-      final response = await _dio.put(url, data: data);
-
-      return ApiResponse.success(response.data);
-    } on DioException catch (e) {
-      return ApiResponse.error(_handleDioError(e));
-    } catch (e) {
-      return ApiResponse.error('An unexpected error occurred: $e');
-    }
-  }
-
-  static Future<ApiResponse<T>> delete<T>(String endpoint) async {
-    final url = endpoint.startsWith('/') ? endpoint : '/$endpoint';
-    log('DELETE ${baseUrl + url}', name: 'API');
-    try {
-      final response = await _dio.delete(url);
+      final response = await _dio.post(url, data: data);
 
       return ApiResponse.success(response.data);
     } on DioException catch (e) {
@@ -202,7 +132,10 @@ class ApiHelper {
         return 'Connection timed out. Please check your internet connection.';
       case DioExceptionType.badResponse:
         final statusCode = e.response?.statusCode;
-        final message = e.response?.data['message'] ?? 'Server error occurred';
+        final body = e.response?.data;
+        final message = body is Map && body['message'] != null
+            ? body['message']
+            : 'Server error occurred';
         return 'Error $statusCode: $message';
       case DioExceptionType.cancel:
         return 'Request was cancelled';

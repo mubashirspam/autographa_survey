@@ -6,35 +6,35 @@ publish_to: "none"
 version: 1.0.0+1
 
 environment:
-  sdk: ">=3.5.2 <4.0.0"
+  sdk: ^3.10.0
 
 dependencies:
   flutter:
     sdk: flutter
 
-  cupertino_icons: ^1.0.8
-  http: ^1.0.0
-  fluttertoast: ^8.2.5
-  provider: ^6.0.5
-  shared_preferences: ^2.2.2
-  google_fonts: ^6.2.1
-  flutter_svg: ^2.0.17
-  shimmer: ^3.0.0
-  dio: ^5.8.0+1
-  connectivity_plus: ^6.1.3
-  go_router: ^14.8.1
-  flutter_native_splash: ^2.3.10
-  flutter_secure_storage: ^9.2.4
-  lottie: ^2.7.0
-  confetti: ^0.7.0
-  intl: ^0.20.2
+  cupertino_icons: ^2.0.0
+  fluttertoast: ^10.0.3
+  provider: ^6.1.5+1
+  google_fonts: ^9.0.0
+  flutter_svg: ^2.5.1
+  dio: ^5.11.1
+  go_router: ^18.1.5
+  flutter_native_splash: ^2.4.8
+  flutter_secure_storage: ^11.2.0
 
+  # Standalone package: github.com/autographa/survey_kit
+  # Switch to a git dependency (url + ref: v0.1.0) once the repo is pushed.
+  survey_kit:
+    path: ../survey_kit
+
+  material_ui: ^1.12.0
+  package_info_plus: ^10.2.2
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  flutter_lints: ^5.0.0
+  flutter_lints: ^6.0.0
   
-  flutter_launcher_icons: ^0.14.2
+  flutter_launcher_icons: ^0.14.4
 
 flutter:
   uses-material-design: true
