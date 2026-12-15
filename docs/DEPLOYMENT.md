@@ -6,7 +6,7 @@ The Flutter web app is hosted on AWS Amplify from the GitHub repo
 | Branch    | Environment | Domain                          | Env file          |
 |-----------|-------------|---------------------------------|-------------------|
 | `main`    | production  | `survey.autographa.org`         | `.env.production` |
-| `phase_2` | staging     | `staging.survey.autographa.org` | `.env.staging`    |
+| `staging` | staging     | `staging.survey.autographa.org` | `.env.staging`    |
 
 Any other branch connected in Amplify builds as staging.
 
@@ -24,7 +24,7 @@ Any other branch connected in Amplify builds as staging.
 3. Pick the repo and the branch **`main`**.
 4. Build settings: Amplify detects `amplify.yml`. Leave it as is.
 5. Add the environment variables (step 2) before the first deploy, then **Save and deploy**.
-6. **App settings → Branch settings → Add branch** → `phase_2`.
+6. **App settings → Branch settings → Add branch** → `staging`.
 
 ## 2. Environment variables
 
@@ -55,7 +55,7 @@ Hosting → **Custom domains** → **Add domain** → `autographa.org`.
 
 1. Map the subdomains:
    - `survey` → branch `main`
-   - `staging.survey` → branch `phase_2`
+   - `staging.survey` → branch `staging`
    - Turn **off** the root (`autographa.org`) and `www` entries. Those belong to the main website.
 2. SSL: keep **Amplify managed certificate**.
 3. Add the DNS records Amplify shows, at the DNS provider for `autographa.org`:
@@ -73,7 +73,7 @@ Hosting → **Custom domains** → **Add domain** → `autographa.org`.
 
 ## 6. Deploying
 
-- Push to `main` to deploy production. Push to `phase_2` to deploy staging.
+- Push to `main` to deploy production. Push to `staging` to deploy staging.
 - To check a build, open the build log and look for `BUILD_ENV: production, using .env.production` and `Using GITHUB_TOKEN`.
 - To roll back: Amplify → branch → **Deployments** → redeploy an earlier build.
 - The first build takes longer, because it downloads Flutter.
