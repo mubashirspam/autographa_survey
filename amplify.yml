@@ -1,27 +1,14 @@
-
+# AWS Amplify build settings. All build logic lives in scripts/build_web.sh.
+# Setup steps (env vars, rewrite rule, domains): see docs/DEPLOYMENT.md.
 version: 1
 frontend:
   phases:
-    preBuild:
-      commands:
-        - |
-          if ! command -v flutter >/dev/null 2>&1; then
-            git clone --depth 1 --branch 3.50.1 https://github.com/flutter/flutter.git $HOME/flutter
-            export PATH="$HOME/flutter/bin:$PATH"
-          fi
-        - export PATH="$HOME/flutter/bin:$PATH"
-        - flutter config --no-analytics
-        - flutter --version
-        - flutter pub get
     build:
       commands:
-        - export PATH="$HOME/flutter/bin:$PATH"
-        - flutter build web --release
+        - bash scripts/build_web.sh
   artifacts:
     baseDirectory: build/web
     files:
       - '**/*'
   cache:
-    paths:
-      - $HOME/.pub-cache/**/*
-      - $HOME/flutter/**/*
+    paths: []

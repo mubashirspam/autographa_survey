@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
-# Builds the Flutter web app on Vercel.
+# Builds the Flutter web app (used by AWS Amplify, see amplify.yml).
 #
-# Picks the environment from Vercel's VERCEL_ENV:
-#   production          -> .env.production
-#   preview/development -> .env.staging
-# Any key from that file that is also set as a Vercel environment variable
-# (APP_ENV, SURVEY_API_URL, AUTH_API_URL, ENABLE_LOGGING) uses the Vercel value.
+# Environment (which .env file is used):
+#   BUILD_ENV=production|staging   if set, wins
+#   otherwise AWS_BRANCH=main      -> production
+#   otherwise                      -> staging
+# Any key from that file that is also set as an Amplify environment variable
+# (APP_ENV, SURVEY_API_URL, AUTH_API_URL, ENABLE_LOGGING) uses the Amplify value.
 #
-# Run locally with:  VERCEL_ENV=preview bash scripts/vercel_build.sh
+# Run locally with:  BUILD_ENV=staging bash scripts/build_web.sh
 set -euo pipefail
 
 FLUTTER_VERSION="${FLUTTER_VERSION:-3.50.1}"
@@ -26,12 +27,16 @@ fi
 flutter config --no-analytics >/dev/null
 flutter --version
 
-# 2. Choose the env file and apply Vercel overrides.
-case "${VERCEL_ENV:-preview}" in
+# 2. Choose the env file and apply environment-variable overrides.
+if [ -z "${BUILD_ENV:-}" ]; then
+  if [ "${AWS_BRANCH:-}" = "main" ]; then BUILD_ENV=production; else BUILD_ENV=staging; fi
+fi
+case "$BUILD_ENV" in
   production) ENV_FILE=".env.production" ;;
-  *)          ENV_FILE=".env.staging" ;;
+  staging)    ENV_FILE=".env.staging" ;;
+  *) echo "Unknown BUILD_ENV '$BUILD_ENV' (use production or staging)"; exit 1 ;;
 esac
-echo "Vercel environment: ${VERCEL_ENV:-not set}, using $ENV_FILE"
+echo "Branch: ${AWS_BRANCH:-local}, BUILD_ENV: $BUILD_ENV, using $ENV_FILE"
 
 DEFINES_FILE="$(mktemp -t dart-defines.XXXXXX).env"
 while IFS= read -r line || [ -n "$line" ]; do
@@ -40,7 +45,7 @@ while IFS= read -r line || [ -n "$line" ]; do
   value="${line#*=}"
   if [ -n "${!key:-}" ]; then
     value="${!key}"
-    echo "  $key = $value (from Vercel)"
+    echo "  $key = $value (from environment variable)"
   else
     echo "  $key = $value (from $ENV_FILE)"
   fi
@@ -48,7 +53,7 @@ while IFS= read -r line || [ -n "$line" ]; do
 done < "$ENV_FILE"
 
 # 3. Access to private GitHub dependencies (survey_kit).
-# Set GITHUB_TOKEN in Vercel: a fine-grained token with read-only
+# Set GITHUB_TOKEN in Amplify: a fine-grained token with read-only
 # "Contents" access to Geneza-Tech/fluttert_package_autographa_survey_kit.
 if [ -n "${GITHUB_TOKEN:-}" ]; then
   git config --global url."https://x-access-token:${GITHUB_TOKEN}@github.com/".insteadOf "https://github.com/"

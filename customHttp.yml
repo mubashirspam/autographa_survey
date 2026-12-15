@@ -1,0 +1,34 @@
+# AWS Amplify custom response headers (read from the repo root on each build).
+# index.html, the Flutter bootstrap and the service worker must never be
+# cached, or users keep seeing the old app after a deploy.
+customHeaders:
+  - pattern: '**/*'
+    headers:
+      - key: X-Content-Type-Options
+        value: nosniff
+      - key: Referrer-Policy
+        value: strict-origin-when-cross-origin
+  - pattern: /
+    headers:
+      - key: Cache-Control
+        value: no-cache, no-store, must-revalidate
+  - pattern: /index.html
+    headers:
+      - key: Cache-Control
+        value: no-cache, no-store, must-revalidate
+  - pattern: /flutter_bootstrap.js
+    headers:
+      - key: Cache-Control
+        value: no-cache, no-store, must-revalidate
+  - pattern: /flutter_service_worker.js
+    headers:
+      - key: Cache-Control
+        value: no-cache, no-store, must-revalidate
+  - pattern: /version.json
+    headers:
+      - key: Cache-Control
+        value: no-cache, no-store, must-revalidate
+  - pattern: /manifest.json
+    headers:
+      - key: Cache-Control
+        value: no-cache, no-store, must-revalidate

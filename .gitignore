@@ -46,6 +46,3 @@ app.*.map.json
 
 # Local-only package overrides (e.g. survey_kit from ../survey_kit)
 pubspec_overrides.yaml
-
-# Vercel
-.vercel
